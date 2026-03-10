@@ -8,13 +8,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: checkout
-        uses: actions/checkout@v6
-
-      - name: docker login
-        run: |
-          docker login -u 75devendra
+        uses: actions/checkout@v6.0.2
       
       - name: docker build
         run: |
           docker build --build-arg PYTHON_VERSION=3.11-slim -t 75devendra/equalexperts:latest .
-        
+
+      - name: docker login
+        env:
+          SUPER_SECRET: ${{ secrets.DOCKER_PAT }}
+        run: |
+          echo "$SUPER_SECRET" | docker login -u 75devendra --password-stdin
+          docker push 75devendra/equalexperts:latest
