@@ -1,0 +1,20 @@
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build_ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v6
+
+      - name: docker login
+        run: |
+          docker login -u 75devendra
+      
+      - name: docker build
+        run: |
+          docker build --build-arg PYTHON_VERSION=3.11-slim -t 75devendra/equalexperts:latest .
+        

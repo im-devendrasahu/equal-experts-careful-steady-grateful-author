@@ -1,0 +1,22 @@
+ARG PYTHON_VERSION=3.11-slim
+
+FROM python:${PYTHON_VERSION}
+
+ENV PYTHONPATH=/app
+
+WORKDIR /app
+
+# Copy requirements first (better caching)
+COPY requirements.txt .
+COPY requirements-dev.txt .
+
+# Install all dependencies (prod + dev)
+RUN pip install --upgrade pip && \
+    pip install -r requirements.txt && \
+    pip install -r requirements-dev.txt
+
+# Copy project source
+COPY . .
+
+# Default command = run tests
+CMD ["pytest", "-v"]

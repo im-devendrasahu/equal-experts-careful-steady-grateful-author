@@ -1,0 +1,56 @@
+#Install Taskfile https://taskfile.dev/docs/installation
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+vars:
+  PERSON: Devendra
+
+env:
+  ENV: testing
+
+dotenv: ['.env', '{{.ENV}}/.env', '{{.HOME}}/.env']
+
+tasks:
+  default:
+    dotenv: ['.env_task_specific']
+    env:
+      TASK_ENV: task_specific_value
+    desc: Print a greeting message
+    cmds:
+      - echo "Hello you are using Taskfile {{.PERSON}} ${ENV} ${TASK_ENV}!"
+    silent: true
+
+  build:
+    dir: '{{.USER_WORKING_DIR}}'
+    preconditions:
+      - test -f Dockerfile
+    cmds:
+      - docker build --build-arg PYTHON_VERSION=3.11-slim -t 75devendra/equalexperts:latest .
+
+  build-test:
+    dir: '{{.USER_WORKING_DIR}}'
+    preconditions:
+      - test -f Dockerfile.test
+    cmds:
+      - docker build --build-arg PYTHON_VERSION=3.11-slim -t 75devendra/equalexperts-test:latest -f Dockerfile.test .
+
+  test:
+    desc: Run tests inside Docker
+    dir: '{{.USER_WORKING_DIR}}'
+    preconditions:
+      - docker image inspect 75devendra/equalexperts-test:latest >/dev/null 2>&1
+    cmds:
+      - docker run --rm 75devendra/equalexperts-test:latest
+
+  run:
+    dir: '{{.USER_WORKING_DIR}}'
+    preconditions:
+      - docker image inspect 75devendra/equalexperts:latest >/dev/null 2>&1  # image exists
+
+    cmds:
+      - docker rm -f equalexperts >/dev/null 2>&1 || true
+      - docker run --name equalexperts --rm -p 5000:5000
+        -d 75devendra/equalexperts:latest
+      # if container is not configured to run as non-root user, you can't run it with --user 1000:1000
+
